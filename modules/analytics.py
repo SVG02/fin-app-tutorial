@@ -1,7 +1,8 @@
-
 import streamlit as st
 import plotly.express as px
-from utils.data import get_multiple_stock_data
+import pandas as pd
+import numpy as np
+from utils.data import get_multiple_stock_data, BANKS
 
 
 def render():
@@ -13,19 +14,12 @@ def render():
     # ########## MAKE CHANGES HERE: ASSET SELECTION ##########
     # ============================================================
 
-    stock_options = {
-        "Apple": "AAPL",
-        "Microsoft": "MSFT",
-        "NVIDIA": "NVDA",
-        "Reliance": "RELIANCE.NS",
-        "TCS": "TCS.NS",
-        "Infosys": "INFY.NS"
-    }
+    stock_options = BANKS
 
     selected_assets = st.multiselect(
         "Select Assets",
         options=list(stock_options.keys()),
-        default=["Apple", "Microsoft", "NVIDIA"]
+        default=list(BANKS.keys())
     )
 
     period = st.selectbox(
@@ -64,6 +58,41 @@ def render():
             prices.describe(),
             use_container_width=True
         )
+
+        st.subheader("Risk Summary")
+
+        ticker_to_name = {v: k for k, v in BANKS.items()}
+        years = len(returns) / 252
+        total = (1 + returns).prod()
+        wealth = (1 + returns).cumprod()
+
+        risk_table = pd.DataFrame({
+            "Annual Return (%)": (total ** (1 / years) - 1) * 100,
+            "Annual Volatility (%)": returns.std() * np.sqrt(252) * 100,
+            "Max Drawdown (%)": (wealth / wealth.cummax() - 1).min() * 100,
+            "Worst Day (%)": returns.min() * 100,
+            "Best Day (%)": returns.max() * 100,
+        })
+        risk_table["Return / Risk"] = (
+            risk_table["Annual Return (%)"] / risk_table["Annual Volatility (%)"]
+        )
+        risk_table.index = [ticker_to_name.get(c, c) for c in risk_table.index]
+
+        st.dataframe(risk_table.round(2), use_container_width=True)
+
+        st.subheader("Drawdown")
+
+        drawdown = (wealth / wealth.cummax() - 1) * 100
+        drawdown.columns = [ticker_to_name.get(c, c) for c in drawdown.columns]
+
+        fig_dd = px.line(
+            drawdown,
+            title="Drop from Previous Peak (%)"
+        )
+
+        fig_dd.update_layout(template="plotly_dark")
+
+        st.plotly_chart(fig_dd, use_container_width=True)
 
         st.subheader("Daily Returns")
 
