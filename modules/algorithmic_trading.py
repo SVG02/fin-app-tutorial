@@ -14,7 +14,8 @@ def render():
     # ########## MAKE CHANGES HERE: STRATEGY SETTINGS ##########
     # ============================================================
 
-    ticker = st.text_input("Yahoo Finance Ticker", "AAPL")
+        bank = st.selectbox("Select Bank", list(BANKS.keys()))
+    ticker = BANKS[bank]
 
     period = st.selectbox(
         "Backtesting Period",
