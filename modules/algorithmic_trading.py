@@ -1,4 +1,3 @@
-
 import streamlit as st
 import plotly.graph_objects as go
 import pandas as pd
@@ -14,7 +13,7 @@ def render():
     # ########## MAKE CHANGES HERE: STRATEGY SETTINGS ##########
     # ============================================================
 
-        bank = st.selectbox("Select Bank", list(BANKS.keys()))
+    bank = st.selectbox("Select Bank", list(BANKS.keys()))
     ticker = BANKS[bank]
 
     period = st.selectbox(
