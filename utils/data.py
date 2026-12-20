@@ -1,7 +1,22 @@
-
 import streamlit as st
 import yfinance as yf
 import pandas as pd
+
+
+# ============================================================
+# ########## MAKE CHANGES HERE: YOUR BANKS ##########
+# ============================================================
+
+BANKS = {
+    "Federal Bank": "FEDERALBNK.NS",
+    "IDFC First Bank": "IDFCFIRSTB.NS",
+    "Yes Bank": "YESBANK.NS",
+    "HDFC Bank": "HDFCBANK.NS"
+}
+
+# ============================================================
+# ########## END CUSTOMIZATION ZONE ##########
+# ============================================================
 
 
 # ============================================================
