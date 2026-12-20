@@ -1,8 +1,8 @@
-
 import streamlit as st
 import plotly.express as px
 import pandas as pd
-from utils.data import get_multiple_stock_data
+import numpy as np
+from utils.data import get_multiple_stock_data, BANKS
 
 
 def render():
@@ -14,19 +14,12 @@ def render():
     # ########## MAKE CHANGES HERE: ASSET SELECTION ##########
     # ============================================================
 
-    stock_options = {
-        "Apple": "AAPL",
-        "Microsoft": "MSFT",
-        "NVIDIA": "NVDA",
-        "Reliance": "RELIANCE.NS",
-        "TCS": "TCS.NS",
-        "Infosys": "INFY.NS"
-    }
+    stock_options = BANKS
 
     selected_assets = st.multiselect(
         "Select Portfolio Assets",
         options=list(stock_options.keys()),
-        default=["Apple", "Microsoft"]
+        default=list(BANKS.keys())
     )
 
     period = st.selectbox(
@@ -60,7 +53,26 @@ def render():
         # ########## MAKE CHANGES HERE: PORTFOLIO WEIGHTS ##########
         # ============================================================
 
-        weights = [1 / len(prices.columns)] * len(prices.columns)
+        st.subheader("Your Portfolio Weights")
+        st.caption("Set any weights. They are rescaled to add up to 100%.")
+
+        ticker_to_name = {v: k for k, v in BANKS.items()}
+        slider_cols = st.columns(len(prices.columns))
+
+        raw_weights = [
+            slider_cols[i].slider(
+                ticker_to_name.get(col, col),
+                0, 100, 100 // len(prices.columns),
+                key=f"weight_{col}"
+            )
+            for i, col in enumerate(prices.columns)
+        ]
+
+        if sum(raw_weights) == 0:
+            st.warning("Give at least one bank a non-zero weight.")
+            return
+
+        weights = [w / sum(raw_weights) for w in raw_weights]
 
         # ============================================================
         # ########## END CUSTOMIZATION ZONE ##########
@@ -76,10 +88,18 @@ def render():
 
         st.subheader("Portfolio Performance")
 
-        st.metric(
-            "Cumulative Portfolio Return",
-            f"{(cumulative_returns.iloc[-1] - 1) * 100:.2f}%"
-        )
+        # Risk metrics (risk-free rate assumed 6.5% p.a.)
+        years = len(portfolio_returns) / 252
+        annual_return = cumulative_returns.iloc[-1] ** (1 / years) - 1
+        annual_vol = portfolio_returns.std() * np.sqrt(252)
+        sharpe = (annual_return - 0.065) / annual_vol
+        max_dd = (cumulative_returns / cumulative_returns.cummax() - 1).min()
+
+        m1, m2, m3, m4 = st.columns(4)
+        m1.metric("Cumulative Return", f"{(cumulative_returns.iloc[-1] - 1) * 100:.2f}%")
+        m2.metric("Annual Volatility", f"{annual_vol * 100:.2f}%")
+        m3.metric("Sharpe Ratio", f"{sharpe:.2f}")
+        m4.metric("Max Drawdown", f"{max_dd * 100:.2f}%")
 
         fig = px.line(
             cumulative_returns,
@@ -104,6 +124,8 @@ def render():
             values="Weight",
             title="Portfolio Weights"
         )
+
+        fig_allocation.update_layout(template="plotly_dark")
 
         st.plotly_chart(fig_allocation, use_container_width=True)
 
