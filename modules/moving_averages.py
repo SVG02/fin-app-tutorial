@@ -1,8 +1,8 @@
-
 import streamlit as st
 import yfinance as yf
 import pandas as pd
 import plotly.graph_objects as go
+from utils.data import BANKS
 
 
 def render():
@@ -14,14 +14,7 @@ def render():
     # ########## MAKE CHANGES HERE: STOCK SELECTION ##########
     # ============================================================
 
-    stock_options = {
-        "Apple": "AAPL",
-        "Microsoft": "MSFT",
-        "NVIDIA": "NVDA",
-        "Reliance Industries": "RELIANCE.NS",
-        "TCS": "TCS.NS",
-        "Infosys": "INFY.NS"
-    }
+    stock_options = BANKS
 
     selected_stock = st.selectbox(
         "Select Company",
