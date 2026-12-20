@@ -2,7 +2,7 @@
 import streamlit as st
 import plotly.graph_objects as go
 from arch import arch_model
-from utils.data import get_stock_data
+from utils.data import get_stock_data, BANKS
 
 
 def render():
