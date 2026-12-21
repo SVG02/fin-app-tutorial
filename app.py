@@ -5,6 +5,9 @@ from modules import garch
 from modules import algorithmic_trading
 from modules import portfolio
 from modules import analytics
+from modules import distributed_lag
+from modules import reliability
+from modules import portfolio_optimizer
 from utils.ui_extras import (
     APP_NAME,
     APP_TAGLINE,
@@ -48,7 +51,10 @@ pages = {
     "GARCH Modelling": garch.render,
     "Algorithmic Trading": algorithmic_trading.render,
     "Moving Averages": moving_averages.render,
-    "Financial Analytics": analytics.render
+    "Financial Analytics": analytics.render,
+    "Distributed Lag Models": distributed_lag.render,
+    "Portfolio Optimiser": portfolio_optimizer.render,
+    "Bank Reliability": reliability.render
 }
 
 selected_page = st.sidebar.selectbox(
@@ -104,6 +110,20 @@ if selected_page == "Home":
     with col6:
         st.markdown("### 🛠️ Open Source")
         st.write("Fork the project and customize your own modules.")
+
+    col7, col8, col9 = st.columns(3)
+
+    with col7:
+        st.markdown("### ⏳ Distributed Lag")
+        st.write("How bank returns react to the Nifty, rupee, oil and VIX over time.")
+
+    with col8:
+        st.markdown("### 🎯 Portfolio Optimiser")
+        st.write("Min-risk, max-Sharpe and mean-reversion portfolios.")
+
+    with col9:
+        st.markdown("### 🛡️ Bank Reliability")
+        st.write("Which bank's trading signals can be trusted most?")
 
     st.divider()
 
