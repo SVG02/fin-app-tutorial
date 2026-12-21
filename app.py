@@ -5,7 +5,14 @@ from modules import garch
 from modules import algorithmic_trading
 from modules import portfolio
 from modules import analytics
-from utils.data import get_multiple_stock_data, BANKS
+from utils.ui_extras import (
+    APP_NAME,
+    APP_TAGLINE,
+    inject_css,
+    ticker_banner,
+    bank_cards,
+    market_pulse,
+)
 
 
 # ============================================================
@@ -13,8 +20,8 @@ from utils.data import get_multiple_stock_data, BANKS
 # ============================================================
 
 st.set_page_config(
-    page_title="FINA Template",
-    page_icon="📊",
+    page_title="BankPulse",
+    page_icon="💠",
     layout="wide"
 )
 
@@ -23,38 +30,13 @@ st.set_page_config(
 # ============================================================
 
 
-# ============================================================
-# ########## MAKE CHANGES HERE: LOOK AND FEEL (CSS) ##########
-# ============================================================
-
-st.markdown("""
-<style>
-    .block-container { padding-top: 2rem; max-width: 1150px; }
-
-    h1, h2, h3 { letter-spacing: -0.01em; }
-    h1 { color: #F2B134; }
-
-    /* metric cards */
-    div[data-testid="stMetric"] {
-        background: #131A23;
-        border: 1px solid #232D3A;
-        border-left: 4px solid #F2B134;
-        border-radius: 10px;
-        padding: 0.8rem 1rem;
-    }
-
-    section[data-testid="stSidebar"] { border-right: 1px solid #232D3A; }
-    footer { visibility: hidden; }
-</style>
-""", unsafe_allow_html=True)
-
-# ============================================================
-# ########## END CUSTOMIZATION ZONE ##########
-# ============================================================
+inject_css()
 
 
-st.sidebar.title("FINA")
-st.sidebar.caption("Bank Analytics: Federal, IDFC First, Yes and HDFC")
+st.sidebar.title(f"💠 {APP_NAME}")
+st.sidebar.caption(APP_TAGLINE)
+
+ticker_banner()
 
 # ============================================================
 # ########## MAKE CHANGES HERE: PAGE NAVIGATION ##########
@@ -81,25 +63,15 @@ selected_page = st.sidebar.selectbox(
 
 if selected_page == "Home":
 
-    st.title("FINA | Bank Analytics")
+    st.title(f"{APP_NAME} | Bank Analytics")
 
     st.write(
         "An interactive financial analytics application comparing "
         "Federal Bank, IDFC First Bank, Yes Bank and HDFC Bank."
     )
 
-    # Latest price strip for the four banks
-    try:
-        latest = get_multiple_stock_data(list(BANKS.values()), "5d")
-        strip = st.columns(len(BANKS))
-
-        for col, (name, ticker) in zip(strip, BANKS.items()):
-            if ticker in latest.columns:
-                series = latest[ticker].dropna()
-                change = (series.iloc[-1] / series.iloc[-2] - 1) * 100
-                col.metric(name, f"₹{series.iloc[-1]:,.2f}", f"{change:+.2f}%")
-    except Exception:
-        st.caption("Live prices are unavailable right now.")
+    bank_cards()
+    market_pulse()
 
     st.divider()
 
