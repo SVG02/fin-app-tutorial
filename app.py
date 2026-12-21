@@ -1,21 +1,15 @@
+import importlib
+
 import streamlit as st
 
+# ============================================================
+# Your original pages (these files already exist in your repo)
+# ============================================================
 from modules import moving_averages
 from modules import garch
 from modules import algorithmic_trading
 from modules import portfolio
 from modules import analytics
-from modules import distributed_lag
-from modules import reliability
-from modules import portfolio_optimizer
-from utils.ui_extras import (
-    APP_NAME,
-    APP_TAGLINE,
-    inject_css,
-    ticker_banner,
-    bank_cards,
-    market_pulse,
-)
 
 
 # ============================================================
@@ -25,7 +19,8 @@ from utils.ui_extras import (
 st.set_page_config(
     page_title="BankPulse",
     page_icon="💠",
-    layout="wide"
+    layout="wide",
+    initial_sidebar_state="expanded"      # sidebar is open when the app loads
 )
 
 # ============================================================
@@ -33,13 +28,63 @@ st.set_page_config(
 # ============================================================
 
 
+# ============================================================
+# Optional look-and-feel (utils/ui_extras.py). If you have not added
+# that file, the app still runs with the default look.
+# ============================================================
+try:
+    from utils.ui_extras import (
+        APP_NAME,
+        APP_TAGLINE,
+        inject_css,
+        ticker_banner,
+        bank_cards,
+        market_pulse,
+    )
+    HAS_EXTRAS = True
+except ImportError:
+    APP_NAME = "BankPulse"
+    APP_TAGLINE = "Live pulse of four private banks"
+    HAS_EXTRAS = False
+
+    def inject_css():
+        pass
+
+    def ticker_banner():
+        pass
+
+    def bank_cards():
+        pass
+
+    def market_pulse():
+        pass
+
 inject_css()
+
+
+# ============================================================
+# Keep the sidebar permanently open (hides the collapse arrow)
+# ============================================================
+st.markdown("""
+<style>
+[data-testid="stSidebarCollapseButton"],
+[data-testid="stSidebarCollapsedControl"],
+[data-testid="collapsedControl"] {
+    display: none !important;
+}
+
+section[data-testid="stSidebar"] div[role="radiogroup"] label {
+    padding: 0.15rem 0;
+}
+</style>
+""", unsafe_allow_html=True)
 
 
 st.sidebar.title(f"💠 {APP_NAME}")
 st.sidebar.caption(APP_TAGLINE)
 
 ticker_banner()
+
 
 # ============================================================
 # ########## MAKE CHANGES HERE: PAGE NAVIGATION ##########
@@ -52,12 +97,32 @@ pages = {
     "Algorithmic Trading": algorithmic_trading.render,
     "Moving Averages": moving_averages.render,
     "Financial Analytics": analytics.render,
-    "Distributed Lag Models": distributed_lag.render,
-    "Portfolio Optimiser": portfolio_optimizer.render,
-    "Bank Reliability": reliability.render
 }
 
-selected_page = st.sidebar.selectbox(
+# Extra pages: each one appears in the menu only if its file exists in /modules.
+# (menu title, file name without .py, short description for the Home page)
+OPTIONAL_PAGES = [
+    ("Data Wrangling", "data_wrangling", "🧹", "Check, clean and prepare the price data."),
+    ("Distributed Lag Models", "distributed_lag", "⏳", "How bank returns react to the Nifty, rupee, oil and VIX."),
+    ("Portfolio Optimiser", "portfolio_optimizer", "🎯", "Min-risk, max-Sharpe and mean-reversion portfolios."),
+    ("Markov & Goal Programming", "markov_goal", "🎲", "State-transition chains and goal-programming portfolios."),
+    ("Strategy Lab", "algo_lab", "🧪", "RSI, MACD and volume-based trading rules."),
+    ("Decision Tree & Random Forest", "tree_models", "🌲", "Predict next-day direction with tree models."),
+    ("Bank Reliability", "reliability", "🛡️", "Which bank's trading signals can be trusted most?"),
+]
+
+extra_tiles = []
+
+for title, module_name, icon, description in OPTIONAL_PAGES:
+    try:
+        module = importlib.import_module(f"modules.{module_name}")
+        pages[title] = module.render
+        extra_tiles.append((icon, title, description))
+    except Exception:
+        pass    # file not added (or a package is missing): just skip this page
+
+# A radio list keeps every page visible in the sidebar at all times
+selected_page = st.sidebar.radio(
     "Navigate",
     list(pages.keys())
 )
@@ -83,47 +148,20 @@ if selected_page == "Home":
 
     st.subheader("Available Modules")
 
-    col1, col2, col3 = st.columns(3)
+    tiles = [
+        ("📈", "Portfolio", "Explore portfolio allocation and returns."),
+        ("📉", "GARCH", "Estimate and visualize financial volatility."),
+        ("🤖", "Algorithmic Trading", "Experiment with rule-based trading strategies."),
+        ("📊", "Moving Averages", "Explore SMA indicators and price trends."),
+        ("🔍", "Analytics", "Explore descriptive statistics and correlations."),
+    ] + extra_tiles
 
-    with col1:
-        st.markdown("### 📈 Portfolio")
-        st.write("Explore portfolio allocation and returns.")
-
-    with col2:
-        st.markdown("### 📉 GARCH")
-        st.write("Estimate and visualize financial volatility.")
-
-    with col3:
-        st.markdown("### 🤖 Algorithmic Trading")
-        st.write("Experiment with rule-based trading strategies.")
-
-    col4, col5, col6 = st.columns(3)
-
-    with col4:
-        st.markdown("### 📊 Moving Averages")
-        st.write("Explore SMA indicators and price trends.")
-
-    with col5:
-        st.markdown("### 🔍 Analytics")
-        st.write("Explore descriptive statistics and correlations.")
-
-    with col6:
-        st.markdown("### 🛠️ Open Source")
-        st.write("Fork the project and customize your own modules.")
-
-    col7, col8, col9 = st.columns(3)
-
-    with col7:
-        st.markdown("### ⏳ Distributed Lag")
-        st.write("How bank returns react to the Nifty, rupee, oil and VIX over time.")
-
-    with col8:
-        st.markdown("### 🎯 Portfolio Optimiser")
-        st.write("Min-risk, max-Sharpe and mean-reversion portfolios.")
-
-    with col9:
-        st.markdown("### 🛡️ Bank Reliability")
-        st.write("Which bank's trading signals can be trusted most?")
+    for start in range(0, len(tiles), 3):
+        cols = st.columns(3)
+        for col, (icon, title, description) in zip(cols, tiles[start:start + 3]):
+            with col:
+                st.markdown(f"### {icon} {title}")
+                st.write(description)
 
     st.divider()
 
