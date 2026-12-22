@@ -17,6 +17,7 @@ from modules import analytics
 # ============================================================
 
 st.set_page_config(
+    st.logo("assets/nmims_logo.png")
     page_title="BankPulse",
     page_icon="💠",
     layout="wide",
