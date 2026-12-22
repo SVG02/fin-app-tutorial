@@ -15,7 +15,7 @@ from modules import analytics
 # ============================================================
 # ########## MAKE CHANGES HERE: APPLICATION CONFIGURATION ##########
 # ============================================================
-st.logo("assets/nmims_logo.png")
+
 st.set_page_config(
     page_title="BankPulse",
     page_icon="💠",
