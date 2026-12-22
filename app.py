@@ -20,7 +20,7 @@ st.set_page_config(
     page_title="BankPulse",
     page_icon="💠",
     layout="wide",
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="expanded",
     st.logo("assets/nmims_logo.png")
 )
 
