@@ -15,13 +15,12 @@ from modules import analytics
 # ============================================================
 # ########## MAKE CHANGES HERE: APPLICATION CONFIGURATION ##########
 # ============================================================
-
+st.logo("assets/nmims_logo.png")
 st.set_page_config(
     page_title="BankPulse",
     page_icon="💠",
     layout="wide",
-    initial_sidebar_state="expanded",
-    st.logo("assets/nmims_logo.png")
+    initial_sidebar_state="expanded"
 )
 
 # ============================================================
