@@ -1,4 +1,5 @@
 import importlib
+import os
 
 import streamlit as st
 
@@ -22,6 +23,10 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded"
 )
+
+# NMIMS logo at the top of the sidebar (skipped quietly if the file is missing)
+if os.path.exists("assets/download.png"):
+    st.logo("assets/download.png")
 
 # ============================================================
 # ########## END CUSTOMIZATION ZONE ##########
@@ -126,11 +131,13 @@ CATEGORIES = {
         ("GARCH Modelling", "garch", "📉", "Estimate and visualize financial volatility."),
         ("Distributed Lag Models", "distributed_lag", "⏳", "How bank returns react to the Nifty, rupee, oil and VIX."),
         ("Decision Tree & Random Forest", "tree_models", "🌲", "Predict next-day direction with tree models."),
+        ("ML Models", "ml_models", "🧠", "Random Forest, Logistic Regression, SVM and Decision Tree compared."),
     ],
     "Bank insights": [
         ("Data Wrangling", "data_wrangling", "🧹", "Check, clean and prepare the price data."),
         ("Financial Analytics", "analytics", "🔍", "Explore descriptive statistics and correlations."),
         ("Bank Reliability", "reliability", "🛡️", "Which bank's trading signals can be trusted most?"),
+        ("News & Recommendation", "news_reco", "📰", "Latest headlines and a plain-words outlook for each bank."),
     ],
 }
 
